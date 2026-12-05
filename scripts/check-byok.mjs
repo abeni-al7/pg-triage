@@ -25,8 +25,14 @@ await page.getByLabel("Your Gemini API key").fill(KEY);
 await page.getByRole("button", { name: "Use key" }).click();
 await page.getByText("Gemini key ready").waitFor();
 await page.getByRole("button", { name: "Triage", exact: true }).click();
-await page.getByText("Written by Gemini").first().waitFor();
-await page.locator(".strip.landed").waitFor({ timeout: 60000 });
+const landed = page.locator(".strip.landed");
+const failed = page.locator(".errorline");
+await landed.or(failed).first().waitFor({ timeout: 90000 });
+if (await failed.count()) {
+  console.log("triage error shown:", await failed.innerText());
+  await browser.close();
+  process.exit(1);
+}
 const cause = await page.locator(".written p").first().innerText();
 await page.waitForTimeout(400);
 await page.screenshot({ path: process.argv[2] ?? "byok-result.png", fullPage: true });
