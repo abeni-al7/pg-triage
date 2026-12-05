@@ -2,9 +2,22 @@
 
 Support triage for Postgres and Supabase issues. Paste an error, a slow query with its `EXPLAIN` output, or an RLS
 policy. You get a category, severity, the likely cause, steps to confirm it, safe fix SQL, links to the right docs, and
-a draft reply to the customer. Tickets go into a queue where you can solve or escalate them.
+a draft reply to the customer. Each ticket becomes a strip on a board: what the rules found is printed in black, what
+Gemini wrote is in blue, so you always know which part is exact and which part is a model's reading.
 
-Live demo: https://pg-triage.vercel.app
+Live demo: https://pg-triage.vercel.app (bring your own free Gemini key)
+
+![New ticket page](docs/screenshot.png)
+
+## Bring your own key
+
+The live site has no AI key of its own. You paste your Gemini key, and the browser calls Google directly with
+`@google/genai`. The key and your ticket never go to the pg-triage server. The key is kept in `sessionStorage` (or
+`localStorage` if you tick "Remember on this device"), and "Forget key" deletes it. Your triaged tickets are saved in
+your browser only. The shared queue in Postgres holds read-only example tickets.
+
+`scripts/check-byok.mjs` checks this end to end: it triages a sample in a real browser and fails if any request other
+than one to `generativelanguage.googleapis.com` carries the key.
 
 ## How it works
 
@@ -14,11 +27,13 @@ Live demo: https://pg-triage.vercel.app
    connection limits, prepared statements behind a transaction pooler, statement timeouts, deadlocks, PostgREST errors
    like `PGRST116` and the schema cache, sequences out of sync after an import, Realtime publications and Edge Function
    limits.
-2. **Gemini second** (`lib/triage.ts`). The message and the rule hints go to Gemini with a JSON schema, so the answer is
+2. **Gemini second** (`lib/triage.ts`, runs in the browser). The message and the rule hints go to Gemini with a JSON
+   schema, so the answer is
    structured. Categories, severities and doc ids are enums. The model can only cite docs from a checked list
-   (`lib/docs.ts`), so the reply never has an invented link. If the first model fails, it tries the next one.
-3. **Postgres for the queue** (`lib/db.ts`). Tickets are stored in Neon Postgres with an index on
-   `(status, created_at desc)` for the queue view.
+   (`lib/docs.ts`), so the reply never has an invented link. If the first model fails, it tries the next one; a bad key stops at once with a plain message.
+3. **Postgres for the example queue** (`lib/db.ts`). Example tickets are stored in Neon Postgres with an index on
+   `(status, created_at desc)`. They were triaged once with my key by `scripts/seed-examples.ts`. Your own tickets
+   are kept in `localStorage` and shown next to them.
 
 ## Evals
 
@@ -39,19 +54,20 @@ words). The model handles those. The set is small, so I use it as a regression c
 ## Run locally
 
 ```bash
-cp .env.example .env.local   # set DATABASE_URL and GEMINI_API_KEY
+cp .env.example .env.local   # DATABASE_URL; GEMINI_API_KEY only for evals, seeding and the BYOK check
 psql "$DATABASE_URL" -f db/schema.sql
 npm install
 npm test        # rule engine unit tests
-npm run dev
+npm run dev     # then paste your key in the page
 ```
 
 ## Stack
 
-Next.js (App Router, TypeScript), Neon Postgres (`@neondatabase/serverless`), Gemini (`@google/genai`), Zod, deployed
-on Vercel.
+Next.js (App Router, TypeScript), Neon Postgres (`@neondatabase/serverless`), Gemini (`@google/genai`, in the
+browser), Zod, deployed on Vercel.
 
 ## Limits
 
-- The demo has no login, so anyone can see the queue. Do not paste secrets.
-- There is a small rate limit per IP and an hourly cap to protect the API key.
+- Free Gemini keys have low daily limits on `gemini-3.5-flash`. When it runs out, the app falls back to
+  `gemini-3.5-flash-lite`.
+- Do not paste real customer secrets into any AI tool, this one included.

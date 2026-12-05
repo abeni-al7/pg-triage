@@ -14,7 +14,7 @@ for (const c of cases) {
   const baseline = rulesOnlyCategory(`${c.title}\n\n${c.body}`);
   let row;
   try {
-    const t = await triage(c.title, c.body);
+    const t = await triage(c.title, c.body, process.env.GEMINI_API_KEY ?? "");
     row = {
       id: c.id,
       expected: c.expected,

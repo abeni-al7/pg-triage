@@ -1,8 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import type { Triage } from "./triage";
 
-export const STATUSES = ["open", "escalated", "solved"] as const;
-export type Status = (typeof STATUSES)[number];
+import type { Status } from "./statuses";
 
 export type Ticket = {
   id: number;
@@ -29,6 +28,7 @@ function sql() {
   return neon(url);
 }
 
+/** Used only by scripts/seed-examples.ts on a developer machine; production has no write path. */
 export async function insertTicket(title: string, body: string, t: Triage): Promise<Ticket> {
   const rows = await sql()`
     INSERT INTO tickets (title, body, category, severity, status, likely_cause, repro_steps, fix_sql,
@@ -51,22 +51,4 @@ export async function listTickets(status?: Status): Promise<Ticket[]> {
 export async function getTicket(id: number): Promise<Ticket | null> {
   const rows = await sql()`SELECT * FROM tickets WHERE id = ${id}`;
   return (rows[0] as Ticket) ?? null;
-}
-
-export async function setStatus(id: number, status: Status): Promise<Ticket | null> {
-  const rows = await sql()`UPDATE tickets SET status = ${status} WHERE id = ${id} RETURNING *`;
-  return (rows[0] as Ticket) ?? null;
-}
-
-export async function stats() {
-  const rows = await sql()`
-    SELECT category, count(*)::int AS n, round(avg(latency_ms))::int AS avg_ms
-    FROM tickets GROUP BY category ORDER BY n DESC`;
-  return rows as { category: string; n: number; avg_ms: number }[];
-}
-
-/** Tickets created in the last hour, used as a global cap to protect the API key. */
-export async function recentCount(): Promise<number> {
-  const rows = await sql()`SELECT count(*)::int AS n FROM tickets WHERE created_at > now() - interval '1 hour'`;
-  return rows[0].n as number;
 }

@@ -1,28 +1,31 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import FullStrip from "@/components/Strip";
 import { getTicket } from "@/lib/db";
-import TicketView from "@/components/TicketView";
-import StatusButtons from "@/components/StatusButtons";
+import { fromDb } from "@/lib/strip";
 
 export const dynamic = "force-dynamic";
 
-export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ExampleTicket({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const ticket = await getTicket(id);
-  if (!ticket) notFound();
+  const t = await getTicket(id);
+  if (!t) notFound();
+  const s = fromDb(t);
 
   return (
     <>
-      <h1>#{ticket.id} {ticket.title}</h1>
-      <p className="lead">{new Date(ticket.created_at).toUTCString()}</p>
-      <div className="stack">
-        <StatusButtons id={ticket.id} current={ticket.status} />
-        <div className="panel">
-          <h2 style={{ marginTop: 0 }}>Customer message</h2>
-          <pre>{ticket.body}</pre>
+      <div className="detailtop">
+        <div className="pagehead" style={{ marginBottom: 0 }}>
+          <h1>{s.title}</h1>
+          <p>Example ticket, triaged once and stored read-only. Try your own on the <Link href="/">New</Link> page.</p>
         </div>
-        <TicketView ticket={ticket} />
       </div>
+      <FullStrip s={s} />
+      <section className="customer">
+        <h3>Customer message</h3>
+        <pre style={{ marginTop: 8 }}>{s.body}</pre>
+      </section>
     </>
   );
 }

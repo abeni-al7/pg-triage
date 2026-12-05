@@ -6,7 +6,8 @@ import { CATEGORIES, runRules, type Category, type RuleHint } from "./rules";
 export const SEVERITIES = ["low", "medium", "high", "urgent"] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
-const MODELS = (process.env.GEMINI_MODELS || "gemini-3.5-flash,gemini-3.5-flash-lite").split(",").map((m) => m.trim()).filter(Boolean);
+// Tried in order; the next one is used when a model is overloaded, retired or out of quota.
+export const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 
 export type Triage = {
   category: Category;
@@ -63,15 +64,12 @@ Rules:
 - Escalate only for platform-side problems (outage, billing changes, account access), not for user code.
 - Doc ids must come from this list: ${DOC_IDS.map((id) => `${id} (${DOCS[id].title})`).join(", ")}.`;
 
-let client: GoogleGenAI | null = null;
-function gemini(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
-  client ??= new GoogleGenAI({ apiKey });
-  return client;
-}
-
-export async function triage(title: string, body: string): Promise<Triage> {
+/**
+ * Runs in the visitor's browser with the visitor's own Gemini key: the key and the ticket go straight to
+ * Google and never to the pg-triage server.
+ */
+export async function triage(title: string, body: string, apiKey: string): Promise<Triage> {
+  const gemini = new GoogleGenAI({ apiKey });
   const text = `${title}\n\n${body}`;
   const ruleHints = runRules(text);
   const prompt = [
@@ -90,7 +88,7 @@ export async function triage(title: string, body: string): Promise<Triage> {
   for (const m of MODELS) {
     try {
       model = m;
-      res = await gemini().models.generateContent({
+      res = await gemini.models.generateContent({
         model: m,
         contents: prompt,
         config: { systemInstruction: SYSTEM, temperature: 0.2, responseMimeType: "application/json", responseJsonSchema },
@@ -98,6 +96,7 @@ export async function triage(title: string, body: string): Promise<Triage> {
       break;
     } catch (err) {
       lastError = err;
+      if (isKeyError(err)) break; // a bad key fails the same way on every model
     }
   }
   if (!res) throw lastError;
@@ -120,4 +119,19 @@ export async function triage(title: string, body: string): Promise<Triage> {
     model,
     latencyMs,
   };
+}
+
+/** True when Google rejected the key itself (invalid, expired, or API not enabled). */
+export function isKeyError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /API_KEY_INVALID|API key not valid|PERMISSION_DENIED|API key expired|401|403/i.test(msg);
+}
+
+/** Plain-language message for an error from Gemini. Never includes the key. */
+export function explainError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (isKeyError(err)) return "Google did not accept this key. Check it in Google AI Studio and paste it again.";
+  if (/429|quota|RESOURCE_EXHAUSTED/i.test(msg)) return "Your key hit its Gemini rate limit. Wait a minute and try again.";
+  if (/Failed to fetch|NetworkError|network/i.test(msg)) return "Could not reach Google. Check your connection and try again.";
+  return "Gemini returned an error. Please try again.";
 }

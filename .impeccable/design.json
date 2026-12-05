@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T16:00:00Z",
+  "title": "Design System: pg-triage",
+  "extensions": {
+    "colorMeta": {
+      "print-black": { "role": "primary", "displayName": "Print Black" },
+      "ballpoint-blue": { "role": "primary", "displayName": "Ballpoint Blue" },
+      "bay-board": { "role": "neutral", "displayName": "Bay Board" },
+      "strip-paper": { "role": "neutral", "displayName": "Strip Paper" },
+      "escalate-red": { "role": "state", "displayName": "Escalate Red" },
+      "solved-green": { "role": "state", "displayName": "Solved Green" },
+      "stock-access": { "role": "category", "displayName": "Access Blue" },
+      "stock-database": { "role": "category", "displayName": "Database Buff" },
+      "stock-services": { "role": "category", "displayName": "Services Sage" },
+      "stock-account": { "role": "category", "displayName": "Account Pink" }
+    },
+    "shadows": [
+      { "name": "bay-inset", "value": "0 1px 0 rgba(255,255,255,0.5), 0 2px 3px rgba(0,0,0,0.12) inset", "purpose": "Recessed bay that holds strips." },
+      { "name": "strip", "value": "0 1px 2px rgba(29,31,34,0.18)", "purpose": "A strip resting in the rack." },
+      { "name": "sheet", "value": "0 2px 6px rgba(29,31,34,0.08)", "purpose": "Form sheet on the desk." }
+    ],
+    "motion": [
+      { "name": "strip-landing", "value": "180ms steps(2, jump-none)", "purpose": "A new strip slots into its bay in two steps." },
+      { "name": "control", "value": "120ms ease-out", "purpose": "Hover and focus on controls." }
+    ],
+    "breakpoints": [
+      { "name": "stack", "value": "960px" },
+      { "name": "phone", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action, like Triage.",
+      "html": "<button class=\"ds-btn\">Triage</button>",
+      "css": ".ds-btn { background: #1d1f22; color: #f6f3ea; border: 1px solid #1d1f22; border-radius: 3px; padding: 12px 18px; font: 700 15px/1 'Sofia Sans Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background 120ms ease-out; } .ds-btn:hover { background: #000; } .ds-btn:focus-visible { outline: 2px solid #2346a8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Sample Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Loads a sample ticket; the square shows its category stock.",
+      "html": "<button class=\"ds-chip\"><span class=\"ds-dot\"></span>Insert fails for logged-in users</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 7px; background: #f6f3ea; color: #1d1f22; border: 1px solid rgba(29,31,34,.3); border-radius: 3px; padding: 7px 10px; font: 600 13px/1.2 'Sofia Sans', system-ui, sans-serif; cursor: pointer; } .ds-chip:hover { border-color: #1d1f22; } .ds-chip:focus-visible { outline: 2px solid #2346a8; outline-offset: 2px; } .ds-dot { width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(29,31,34,.3); background: #c9dbe9; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Title, ticket text and key fields.",
+      "html": "<input class=\"ds-input\" placeholder=\"Paste your key\" />",
+      "css": ".ds-input { background: #f6f3ea; color: #1d1f22; border: 1px solid rgba(29,31,34,.3); border-radius: 3px; padding: 10px 12px; font: 400 15px/1.45 'Sofia Sans', system-ui, sans-serif; } .ds-input:focus { outline: none; border-color: #2346a8; box-shadow: 0 0 0 3px #dfe5f4; }"
+    },
+    {
+      "name": "Strip",
+      "kind": "custom",
+      "refersTo": "strip",
+      "description": "A ticket as a flight progress strip: ruled cells, tinted stock, printed and written zones.",
+      "html": "<article class=\"ds-strip\"><div class=\"ds-cells\"><div class=\"ds-cell\"><span class=\"ds-k\">Cat</span><span class=\"ds-v ds-code\">RLS</span></div><div class=\"ds-cell\"><span class=\"ds-k\">Example</span><span class=\"ds-t\">Insert fails for logged-in users</span></div><div class=\"ds-cell\"><span class=\"ds-k\">Sev</span><span class=\"ds-v\">MED</span></div><div class=\"ds-cell\"><span class=\"ds-k\">Status</span><span class=\"ds-plate\">Escalated</span></div></div><div class=\"ds-zones\"><div class=\"ds-zone\"><b>RLS-VIOLATION</b> The write was blocked by Row Level Security.</div><div class=\"ds-zone ds-pen\">Only a SELECT policy exists, so inserts are denied.</div></div></article>",
+      "css": ".ds-strip { background: #c9dbe9; border: 1px solid rgba(29,31,34,.3); border-radius: 2px; box-shadow: 0 1px 2px rgba(29,31,34,.18); color: #1d1f22; font: 400 14px/1.4 'Sofia Sans', system-ui, sans-serif; } .ds-cells { display: grid; grid-template-columns: 64px 1fr 56px 104px; } .ds-cell { border-left: 1px solid rgba(29,31,34,.3); padding: 7px 10px; display: grid; gap: 3px; } .ds-cell:first-child { border-left: 0; } .ds-k { font: 700 10.5px/1 'Sofia Sans Condensed', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #474843; } .ds-v { font: 800 16px/1.15 'Sofia Sans Condensed', sans-serif; letter-spacing: .04em; } .ds-code { font-size: 22px; } .ds-t { font-weight: 700; } .ds-plate { background: #b8321f; color: #fff; font: 800 13px/1 'Sofia Sans Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 5px 7px; border-radius: 2px; justify-self: start; } .ds-zones { display: grid; grid-template-columns: 2fr 3fr; border-top: 1px solid rgba(29,31,34,.3); } .ds-zone { padding: 12px 14px; } .ds-zone + .ds-zone { border-left: 1px solid rgba(29,31,34,.3); } .ds-pen { color: #2346a8; }"
+    },
+    {
+      "name": "Top Rail",
+      "kind": "nav",
+      "description": "Black rail with bay links; current page is a paper tab.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-on\" href=\"#\">New</a><a href=\"#\">Queue</a><a href=\"#\">Evals</a></nav>",
+      "css": ".ds-rail { display: flex; gap: 4px; background: #1d1f22; padding: 8px 12px; } .ds-rail a { font: 700 14px/1 'Sofia Sans Condensed', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #d8d5ca; text-decoration: none; padding: 10px 12px; border-radius: 3px; } .ds-rail a:hover { background: #33352f; color: #fff; } .ds-rail a.ds-on { background: #f6f3ea; color: #1d1f22; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Strip Board",
+    "overview": "Every support ticket is a flight progress strip racked in a bay. The strip is tinted card stock, divided into hairline-ruled cells with small caps heads, and it carries two inks: what the deterministic rule engine found is printed in black, and what Gemini wrote is in ballpoint blue.",
+    "keyCharacteristics": [
+      "Strips of tinted stock with ruled cells, racked in recessed bays.",
+      "Two inks: black print for rules, ballpoint blue for Gemini.",
+      "One fixed category colour code across new ticket, queue, ticket and evals.",
+      "Condensed caps for every printed field head, tabular numerals for every figure.",
+      "One reversed plate per strip at most: ESCALATED in red."
+    ],
+    "rules": [
+      { "name": "The Two Inks Rule", "body": "Black is for what the rules found; blue is for what the model wrote.", "section": "colors" },
+      { "name": "The Stock Code Rule", "body": "A category always wears the same stock colour, on every page, in every size.", "section": "colors" },
+      { "name": "The One Size Rule", "body": "Inside a strip, values share one size; rank comes from weight, caps or the reversed plate.", "section": "typography" },
+      { "name": "The Rack Rule", "body": "Depth only says in the rack or on the desk. Nothing floats.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep rule output and model output in their own zones and inks.",
+      "Do use the stock colour code for every category mention, including chips and eval tables.",
+      "Do set every figure in tabular numerals and keep values one size inside a strip."
+    ],
+    "donts": [
+      "Don't add a second reversed plate to a strip; ESCALATED owns it.",
+      "Don't use rounded cards, glows or gradients; strips are flat stock in a rack.",
+      "Don't fake paper texture, perforations or radar-screen chrome."
+    ]
+  }
+}
